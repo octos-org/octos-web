@@ -38,7 +38,12 @@ jobs:
   # drifted silently from 3 red (2026-08-15) to 6 red (2026-08-26).
   e2e-smoke:
     name: e2e ui-redesign smoke (mocked backend)
-    runs-on: ubuntu-latest
+    # ubuntu-latest now resolves to 26.04, which Playwright 1.60.0 does not
+    # support yet: `playwright install chromium --with-deps` fails with
+    # "Playwright does not support chromium on ubuntu26.04-x64" / "Cannot
+    # install dependencies". Pin the browser job to 24.04; the unit/build job
+    # can keep following ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
