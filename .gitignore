@@ -38,3 +38,7 @@ book/build/
 
 # Generated VAD runtime assets (copy-vad-assets.mjs)
 public/vad/
+
+# Playwright output
+playwright-report/
+test-results/
