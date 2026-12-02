@@ -10,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 import {
   MessageSquare,
   Newspaper,
-  Music,
   Home,
   CalendarDays,
   GripVertical,
@@ -33,8 +32,6 @@ import type { WidgetConfig, WidgetType } from "./widget-registry";
 
 interface MetroTileGridProps {
   onActivate: (prefill?: string) => void;
-  onMusicToggle: () => void;
-  musicPlaying: boolean;
   nightActive: boolean;
   wakeWordStatus?: WakeWordStatusView;
 }
@@ -48,7 +45,7 @@ interface TileLayout {
 
 interface TileDef {
   id: string;
-  widgetType: WidgetType | "quick-chat" | "quick-news" | "quick-music" | "quick-home";
+  widgetType: WidgetType | "quick-chat" | "quick-news" | "quick-home";
   label: string;
   accent: string;
   defaultLayout: TileLayout;
@@ -64,8 +61,7 @@ const TILE_DEFS: TileDef[] = [
   { id: "weather", widgetType: "weather", label: "Weather", accent: "#405646", defaultLayout: { col: 5, row: 1, w: 2, h: 2 } },
   { id: "quick-chat", widgetType: "quick-chat", label: "Chat", accent: "#b86f44", defaultLayout: { col: 5, row: 5, w: 1, h: 1 } },
   { id: "quick-news", widgetType: "quick-news", label: "News", accent: "#8a704f", defaultLayout: { col: 6, row: 5, w: 1, h: 1 } },
-  { id: "quick-music", widgetType: "quick-music", label: "Music", accent: "#647a57", defaultLayout: { col: 5, row: 6, w: 1, h: 1 } },
-  { id: "quick-home", widgetType: "quick-home", label: "Home", accent: "#766250", defaultLayout: { col: 6, row: 6, w: 1, h: 1 } },
+  { id: "quick-home", widgetType: "quick-home", label: "Home", accent: "#766250", defaultLayout: { col: 5, row: 6, w: 2, h: 1 } },
   { id: "voice", widgetType: "voice-orb", label: "Voice", accent: "#30251d", defaultLayout: { col: 5, row: 3, w: 2, h: 2 } },
   { id: "smart-home", widgetType: "smart-home", label: "Smart Home", accent: "#203c35", defaultLayout: { col: 1, row: 3, w: 4, h: 4 } },
   { id: "news", widgetType: "news", label: "Headlines", accent: "#2a211a", defaultLayout: { col: 1, row: 7, w: 4, h: 2 } },
@@ -334,7 +330,7 @@ function isWidgetOn(widgets: WidgetConfig[], type: WidgetType): boolean {
 function shouldShowTile(tile: TileDef, widgets: WidgetConfig[], nightActive: boolean): boolean {
   if (nightActive && tile.id !== "clock") return false;
   const wt = tile.widgetType;
-  if (wt === "quick-chat" || wt === "quick-news" || wt === "quick-music" || wt === "quick-home") {
+  if (wt === "quick-chat" || wt === "quick-news" || wt === "quick-home") {
     return isWidgetOn(widgets, "quick-actions");
   }
   if (wt === "voice-orb" || wt === "weather" || wt === "news" || wt === "calendar" || wt === "timer" || wt === "photo-frame" || wt === "clock" || wt === "smart-home") {
@@ -681,8 +677,6 @@ function useTileResize(
 
 export function MetroTileGrid({
   onActivate,
-  onMusicToggle,
-  musicPlaying,
   nightActive,
   wakeWordStatus,
 }: MetroTileGridProps) {
@@ -749,7 +743,6 @@ export function MetroTileGrid({
       case "weather": return <WeatherTile />;
       case "quick-chat": return <QuickActionTile icon={MessageSquare} label={strings.cardChat} color="text-[#E8B87C]" onClick={() => onActivate(strings.cardChatPrefill)} />;
       case "quick-news": return <QuickActionTile icon={Newspaper} label={strings.cardNews} color="text-[#C4A882]" onClick={() => onActivate(strings.cardNewsPrefill)} />;
-      case "quick-music": return <QuickActionTile icon={Music} label={musicPlaying ? strings.cardMusicOff : strings.cardMusicOn} color="text-[#8BAF7B]" onClick={onMusicToggle} />;
       case "quick-home": return <QuickActionTile icon={Home} label={strings.cardHome} color="text-[#C8A088]" onClick={() => onActivate(strings.cardHomePrefill)} />;
       case "voice": return (
         <VoiceTile
@@ -770,7 +763,7 @@ export function MetroTileGrid({
       case "photo": return <PhotoFrame />;
       default: return null;
     }
-  }, [nightActive, strings, navigate, onActivate, onMusicToggle, musicPlaying, wakeWordStatus]);
+  }, [nightActive, strings, navigate, onActivate, wakeWordStatus]);
 
   return (
     <div

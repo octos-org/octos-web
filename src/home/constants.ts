@@ -15,15 +15,11 @@ export interface HomeStrings {
   // Quick-action card labels
   cardChat: string;
   cardNews: string;
-  cardMusic: string;
-  cardMusicOn: string;
-  cardMusicOff: string;
   cardHome: string;
 
   // Quick-action card prefills (empty string = no prefill)
   cardChatPrefill: string;
   cardNewsPrefill: string;
-  cardMusicPrefill: string;
   cardHomePrefill: string;
 
   // Greetings (time-of-day)
@@ -128,14 +124,10 @@ export const HOME_I18N: Record<string, HomeStrings> = {
 
     cardChat: "Chat",
     cardNews: "News",
-    cardMusic: "Music",
-    cardMusicOn: "Sound on",
-    cardMusicOff: "Sound off",
     cardHome: "Home",
 
     cardChatPrefill: "",
     cardNewsPrefill: "What's the latest news today?",
-    cardMusicPrefill: "Play some music for me",
     cardHomePrefill: "What's the status of my home devices?",
 
     greetingMorning: "Good morning",
@@ -233,14 +225,10 @@ export const HOME_I18N: Record<string, HomeStrings> = {
 
     cardChat: "\u804A\u5929",
     cardNews: "\u65B0\u95FB",
-    cardMusic: "\u97F3\u4E50",
-    cardMusicOn: "\u58F0\u97F3\u5F00",
-    cardMusicOff: "\u58F0\u97F3\u5173",
     cardHome: "\u9996\u9875",
 
     cardChatPrefill: "",
     cardNewsPrefill: "\u4ECA\u5929\u6709\u4EC0\u4E48\u65B0\u95FB\uFF1F",
-    cardMusicPrefill: "\u7ED9\u6211\u64AD\u653E\u97F3\u4E50",
     cardHomePrefill: "\u6211\u7684\u5BB6\u5C45\u8BBE\u5907\u72B6\u6001\u5982\u4F55\uFF1F",
 
     greetingMorning: "\u65E9\u4E0A\u597D",

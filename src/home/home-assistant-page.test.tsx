@@ -64,15 +64,6 @@ vi.mock("./use-clock", () => ({
   useClock: () => ({ date: new Date("2026-06-19T12:00:00") }),
 }));
 
-vi.mock("./bilibili-music", () => ({
-  BILIBILI_MUSIC_SCENES: [{ id: "cooking-dinner" }],
-  createBilibiliMusicController: () => ({
-    getSnapshot: () => ({ playing: false }),
-    playScene: vi.fn(async () => undefined),
-    stop: vi.fn(),
-  }),
-}));
-
 vi.mock("./standby-view", () => ({
   StandbyView: ({
     wakeWordStatus,

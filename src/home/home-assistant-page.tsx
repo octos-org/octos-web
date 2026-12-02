@@ -37,10 +37,6 @@ import { useWakeLock } from "./use-wake-lock";
 import { StandbyView } from "./standby-view";
 import { ConversationView } from "./conversation-view";
 import {
-  BILIBILI_MUSIC_SCENES,
-  createBilibiliMusicController,
-} from "./bilibili-music";
-import {
   HomeSettingsProvider,
   useHomeSettings,
 } from "./home-settings-context";
@@ -118,10 +114,6 @@ function HomeAssistantShell() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("standby");
   const [prefill, setPrefill] = useState<string | undefined>(undefined);
-  const musicController = useMemo(() => createBilibiliMusicController(), []);
-  const [musicSnapshot, setMusicSnapshot] = useState(
-    musicController.getSnapshot(),
-  );
   const nightActive = useNightMode();
   const voiceRuntime = useOminixRuntimeSummary();
 
@@ -157,28 +149,6 @@ function HomeAssistantShell() {
     setMode("standby");
   }, []);
 
-  const toggleMusic = useCallback(() => {
-    if (musicController.getSnapshot().playing) {
-      musicController.stop();
-      setMusicSnapshot(musicController.getSnapshot());
-      return;
-    }
-
-    const scene =
-      BILIBILI_MUSIC_SCENES.find((item) => item.id === "cooking-dinner") ??
-      BILIBILI_MUSIC_SCENES[0];
-    void musicController.playScene(scene).finally(() => {
-      setMusicSnapshot(musicController.getSnapshot());
-    });
-    setMusicSnapshot(musicController.getSnapshot());
-  }, [musicController]);
-
-  useEffect(() => {
-    return () => {
-      musicController.stop();
-    };
-  }, [musicController]);
-
   return (
     <div className={`relative h-full w-full ${nightActive ? "home-night-mode" : ""}`}>
       {/* Standby layer */}
@@ -191,8 +161,6 @@ function HomeAssistantShell() {
       >
         <StandbyView
           onActivate={activate}
-          onMusicToggle={toggleMusic}
-          musicPlaying={musicSnapshot.playing}
           nightActive={nightActive}
           wakeWordStatus={wakeWordStatus}
         />

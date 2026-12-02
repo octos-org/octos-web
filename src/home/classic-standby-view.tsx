@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Home,
   MessageSquare,
-  Music,
   Newspaper,
   X,
 } from "lucide-react";
@@ -27,8 +26,6 @@ import type { WidgetConfig, WidgetType } from "./widget-registry";
 
 interface ClassicStandbyViewProps {
   onActivate: (prefill?: string) => void;
-  onMusicToggle: () => void;
-  musicPlaying: boolean;
   nightActive: boolean;
   wakeWordStatus?: WakeWordStatusView;
 }
@@ -40,8 +37,6 @@ function isWidgetOn(widgets: WidgetConfig[], type: WidgetType): boolean {
 
 export function ClassicStandbyView({
   onActivate,
-  onMusicToggle,
-  musicPlaying,
   nightActive,
   wakeWordStatus,
 }: ClassicStandbyViewProps) {
@@ -111,13 +106,6 @@ export function ClassicStandbyView({
       label: strings.cardNews,
       color: "text-amber-400",
       prefill: strings.cardNewsPrefill,
-    },
-    {
-      id: "music",
-      icon: Music,
-      label: musicPlaying ? strings.cardMusicOff : strings.cardMusicOn,
-      color: "text-emerald-400",
-      prefill: "",
     },
     {
       id: "home",
@@ -271,13 +259,7 @@ export function ClassicStandbyView({
             {quickActions.map(({ id, icon: Icon, label, color, prefill }) => (
               <button
                 key={id}
-                onClick={() => {
-                  if (id === "music") {
-                    onMusicToggle();
-                    return;
-                  }
-                  onActivate(prefill || undefined);
-                }}
+                onClick={() => onActivate(prefill || undefined)}
                 className="home-quick-card group flex flex-col items-center justify-center gap-2"
                 aria-label={label}
               >
