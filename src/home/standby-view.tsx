@@ -5,16 +5,12 @@ import type { WakeWordStatusView } from "./voice/use-wake-word-listener";
 
 interface StandbyViewProps {
   onActivate: (prefill?: string) => void;
-  onMusicToggle: () => void;
-  musicPlaying: boolean;
   nightActive: boolean;
   wakeWordStatus?: WakeWordStatusView;
 }
 
 export function StandbyView({
   onActivate,
-  onMusicToggle,
-  musicPlaying,
   nightActive,
   wakeWordStatus,
 }: StandbyViewProps) {
@@ -23,8 +19,6 @@ export function StandbyView({
     return (
       <ClassicStandbyView
         onActivate={onActivate}
-        onMusicToggle={onMusicToggle}
-        musicPlaying={musicPlaying}
         nightActive={nightActive}
         wakeWordStatus={wakeWordStatus}
       />
@@ -33,8 +27,6 @@ export function StandbyView({
   return (
     <MetroTileGrid
       onActivate={onActivate}
-      onMusicToggle={onMusicToggle}
-      musicPlaying={musicPlaying}
       nightActive={nightActive}
       wakeWordStatus={wakeWordStatus}
     />

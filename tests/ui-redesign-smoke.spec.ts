@@ -302,13 +302,6 @@ async function installWorkbenchMocks(
       await fulfillJson(route, ominixRuntime);
       return;
     }
-    if (path === "/api/integrations/bilibili/first-video") {
-      await fulfillJson(route, {
-        title: "40分钟做饭神曲合集",
-        url: "https://www.bilibili.com/video/BV1cTcbzNE9p/",
-      });
-      return;
-    }
     if (path.includes("/ominix-api/models")) {
       await fulfillJson(route, { models: [] });
       return;
@@ -773,50 +766,6 @@ test.describe("UI redesign shell smoke", () => {
 
     expect(overflow.contentRight).toBeLessThanOrEqual(overflow.tileRight + 1);
     expect(overflow.scrollOverflow).toBeLessThanOrEqual(1);
-  });
-
-  test("home music tile toggles hidden Bilibili sound without leaving home", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 859, height: 819 });
-    await page.addInitScript(() => {
-      const calls: string[] = [];
-      Object.defineProperty(window, "__octosWindowOpenCalls", {
-        value: calls,
-        configurable: true,
-      });
-      window.open = ((url?: string | URL, name?: string, features?: string) => {
-        calls.push(`${String(url ?? "")}|${name ?? ""}|${features ?? ""}`);
-        return null;
-      }) as typeof window.open;
-    });
-
-    await page.goto("/home", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Sound on", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "Bilibili music" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sound off", exact: true })).toBeVisible();
-    const audioFrame = page.locator("iframe[data-octos-bilibili-audio]");
-    await expect(audioFrame).toHaveCount(1);
-    await expect(audioFrame).toHaveAttribute(
-      "src",
-      /https:\/\/player\.bilibili\.com\/player\.html\?bvid=BV1cTcbzNE9p&autoplay=1&danmaku=0&high_quality=1/,
-    );
-    await expect(audioFrame).toHaveAttribute("allow", /autoplay/);
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          return (
-            window as typeof window & {
-              __octosWindowOpenCalls?: string[];
-            }
-          ).__octosWindowOpenCalls?.length;
-        }),
-      )
-      .toBe(0);
-
-    await page.getByRole("button", { name: "Sound off", exact: true }).click();
-    await expect(page.locator("iframe[data-octos-bilibili-audio]")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sound on", exact: true })).toBeVisible();
   });
 
   test("workspace surfaces use the shared topbar titles", async ({ page }) => {
