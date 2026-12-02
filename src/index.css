@@ -3025,7 +3025,7 @@ button, a, input, textarea {
 .classic-home-quick-panel {
   grid-column: span 3;
   align-self: stretch;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 0;
 }
 
