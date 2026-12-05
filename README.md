@@ -7,7 +7,8 @@ The web app for [octos](https://github.com/octos-org/octos). Chat with your agen
 **You don't need this repo.** A production build of the web app ships inside the octos server itself:
 
 ```bash
-brew install octos-org/tap/octos    # or: npm install -g @octos-org/octos
+brew tap octos-org/octos https://github.com/octos-org/octos
+brew install octos-org/octos/octos  # or: npm install -g @octos-org/octos
 octos init                          # pick an AI provider, paste its API key
 octos serve --solo                  # password-free local sign-in
 ```
