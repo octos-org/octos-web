@@ -729,9 +729,14 @@ export interface BreakdownEntry {
 
 export interface OperatorSource {
   scope: string;
+  profile_id?: string | null;
   scrape_status: string;
+  scrape_error?: string | null;
   available: boolean;
   sample_count: number;
+  pid?: number | null;
+  started_at?: string | null;
+  uptime_secs?: number | null;
   totals: Record<string, number>;
 }
 
@@ -739,9 +744,7 @@ export interface OperatorSummary {
   available: boolean;
   collection: {
     running_gateways: number;
-    gateways_with_api_port: number;
-    gateways_missing_api_port: number;
-    scrape_failures: number;
+    configuration_error_gateways: number;
     sources_observed: number;
     sources_with_metrics: number;
     sources_without_metrics: number;
@@ -752,36 +755,10 @@ export interface OperatorSummary {
   sources: OperatorSource[];
 }
 
-export interface OperatorTask {
-  id: string;
-  profile_id: string;
-  tool_name: string;
-  status: "queued" | "running" | "verifying" | "ready" | "failed";
-  started_at: string;
-  completed_at?: string | null;
-  error?: string | null;
-}
-
-export interface OperatorTasksResponse {
-  generated_at: string;
-  stale_threshold_secs: number;
-  tasks: OperatorTask[];
-  totals_by_lifecycle: Record<string, number>;
-  stale_count: number;
-  missing_artifact_count: number;
-  validator_failed_count: number;
-  sources: unknown[];
-  partial: boolean;
-}
-
 // ── Admin API calls ──
 
 export async function fetchOperatorSummary(): Promise<OperatorSummary | null> {
   return await request<OperatorSummary>("/api/admin/operator/summary");
-}
-
-export async function fetchOperatorTasks(): Promise<OperatorTasksResponse | null> {
-  return await request<OperatorTasksResponse>("/api/admin/operator/tasks");
 }
 
 export async function fetchAllProfiles(): Promise<Profile[]> {

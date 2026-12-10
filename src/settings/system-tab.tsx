@@ -7,7 +7,6 @@ import {
   Loader2,
   CheckCircle,
   BarChart3,
-  ListChecks,
   ChevronDown,
   ChevronRight,
   GitBranch,
@@ -20,10 +19,8 @@ import {
 } from "lucide-react";
 import {
   fetchOperatorSummary,
-  fetchOperatorTasks,
   formatSettingsError,
   type OperatorSummary,
-  type OperatorTasksResponse,
   type BreakdownEntry,
 } from "./settings-api";
 import { API_BASE, TOKEN_KEY, ADMIN_TOKEN_KEY } from "@/lib/constants";
@@ -78,25 +75,6 @@ function BreakdownBadge({ entry }: { entry: BreakdownEntry }) {
     <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-dark/60 px-2 py-0.5 text-[10px] font-medium text-muted">
       {parts.join(" / ")}
       <span className="font-bold text-text">{entry.count}</span>
-    </span>
-  );
-}
-
-// ── Task status badge ──
-
-function TaskStatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    queued: "bg-surface-dark/60 text-muted",
-    running: "bg-accent/15 text-accent",
-    verifying: "bg-yellow-400/15 text-yellow-400",
-    ready: "bg-green-400/15 text-green-400",
-    failed: "bg-red-400/15 text-red-400",
-  };
-  return (
-    <span
-      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${styles[status] ?? styles.queued}`}
-    >
-      {status}
     </span>
   );
 }
@@ -498,7 +476,6 @@ function LiveLogsPanel() {
 
 export function SystemTab() {
   const [summary, setSummary] = useState<OperatorSummary | null>(null);
-  const [tasks, setTasks] = useState<OperatorTasksResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -509,27 +486,13 @@ export function SystemTab() {
     else setRefreshing(true);
     setError(null);
 
-    const [summaryResult, tasksResult] = await Promise.allSettled([
-      fetchOperatorSummary(),
-      fetchOperatorTasks(),
-    ]);
-    const errors: string[] = [];
-
-    if (summaryResult.status === "fulfilled") {
-      setSummary(summaryResult.value);
-    } else {
+    try {
+      setSummary(await fetchOperatorSummary());
+    } catch (err) {
       setSummary(null);
-      errors.push(formatSettingsError(summaryResult.reason, "Failed to fetch operator summary."));
+      setError(formatSettingsError(err, "Failed to fetch operator summary."));
     }
 
-    if (tasksResult.status === "fulfilled") {
-      setTasks(tasksResult.value);
-    } else {
-      setTasks(null);
-      errors.push(formatSettingsError(tasksResult.reason, "Failed to fetch operator tasks."));
-    }
-
-    setError(errors.length ? errors.join("\n") : null);
     setLoading(false);
     setRefreshing(false);
   }, []);
@@ -575,9 +538,6 @@ export function SystemTab() {
   const breakdowns = summary?.breakdowns ?? {};
   const collection = summary?.collection;
   const sources = summary?.sources ?? [];
-
-  const taskList = tasks?.tasks ?? [];
-  const lifecycle = tasks?.totals_by_lifecycle ?? {};
 
   // Routing decision counts derived from breakdowns
   const routingEntries = breakdowns.routing_decisions ?? [];
@@ -866,102 +826,6 @@ export function SystemTab() {
           </div>
         </div>
       )}
-
-      {/* Operator tasks */}
-      <div className="glass-section rounded-lg p-6">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-              <ListChecks size={20} />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-text-strong">
-                Operator Tasks
-              </h3>
-              <p className="text-xs text-muted">
-                Background task queue status
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Lifecycle counters */}
-        <div className="mb-4 flex flex-wrap gap-3">
-          {Object.entries(lifecycle).map(([status, count]) => (
-            <MetricCard
-              key={status}
-              label={status}
-              value={count as number}
-              variant={
-                status === "failed" && (count as number) > 0
-                  ? "error"
-                  : status === "running"
-                    ? "success"
-                    : "default"
-              }
-            />
-          ))}
-          {tasks && (
-            <>
-              {tasks.stale_count > 0 && (
-                <MetricCard
-                  label="Stale"
-                  value={tasks.stale_count}
-                  variant="warning"
-                />
-              )}
-              {tasks.missing_artifact_count > 0 && (
-                <MetricCard
-                  label="Missing Artifacts"
-                  value={tasks.missing_artifact_count}
-                  variant="error"
-                />
-              )}
-              {tasks.validator_failed_count > 0 && (
-                <MetricCard
-                  label="Validator Failed"
-                  value={tasks.validator_failed_count}
-                  variant="error"
-                />
-              )}
-            </>
-          )}
-        </div>
-
-        {taskList.length === 0 ? (
-          <div className="rounded-xl bg-surface-dark/50 px-6 py-8 text-center">
-            <ListChecks size={28} className="mx-auto mb-2 text-muted/40" />
-            <p className="text-sm text-muted">No tasks in queue</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {taskList.map((task) => (
-              <div
-                key={task.id}
-                className="flex items-center gap-4 rounded-xl bg-surface-container/60 px-4 py-3 border border-transparent hover:border-border transition"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-text-strong truncate font-mono">
-                      {task.tool_name}
-                    </span>
-                    <TaskStatusBadge status={task.status} />
-                  </div>
-                  <div className="mt-0.5 text-[10px] text-muted truncate">
-                    {task.id}
-                    {task.started_at && ` \u00b7 ${new Date(task.started_at).toLocaleTimeString()}`}
-                  </div>
-                </div>
-                {task.error && (
-                  <span className="shrink-0 text-xs text-red-400 truncate max-w-48">
-                    {task.error}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* ── NEW: Live Logs ── */}
       <CollapsibleSection
