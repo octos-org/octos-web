@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      host: useLocalHttps ? "127.0.0.1" : "localhost",
       port: 5173,
       https: useLocalHttps
         ? {
