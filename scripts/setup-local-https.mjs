@@ -61,9 +61,4 @@ runMkcert([
   ...names,
 ]);
 
-console.log("\nLocal HTTPS is ready for:");
-for (const name of names) {
-  const address = name.includes(":") ? `[${name}]` : name;
-  console.log(`  https://${address}:5173/learn`);
-}
-console.log("\nStart the development server with: pnpm dev:https");
+console.log("\nRun pnpm dev:https to serve https://127.0.0.1:5173/learn on this computer.");
